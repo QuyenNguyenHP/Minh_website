@@ -9,7 +9,9 @@ export const projects = [
     image: "/media/ads.webp",
     alt: "An amber perfume bottle on an orange set",
     description: "A product-first edit built around a strong opening, clear benefits and a call to action.",
+    deliverables: "Opening hook, product callouts and platform-ready versions",
     video: "",
+    demoVideo: "/media/ads-demo.mp4",
   },
   {
     id: "saas",
@@ -18,7 +20,9 @@ export const projects = [
     image: "/media/saas.webp",
     alt: "A laptop displaying charts in a blue studio",
     description: "A guided walkthrough that turns a product workflow into a short, easy-to-follow story.",
+    deliverables: "Screen recording edits, feature highlights and motion graphics",
     video: "",
+    demoVideo: "/media/saas-demo.mp4",
   },
   {
     id: "short",
@@ -27,7 +31,9 @@ export const projects = [
     image: "/media/short.webp",
     alt: "A speaker in a purple-lit podcast studio",
     description: "A short-form edit with tight pacing, captions and visual emphasis on the key line.",
+    deliverables: "Vertical framing, captions and sound design",
     video: "",
+    demoVideo: "/media/short-demo.mp4",
   },
   {
     id: "youtube",
@@ -36,7 +42,9 @@ export const projects = [
     image: "/media/hero.webp",
     alt: "An editor at a workstation",
     description: "Voiceover-led edits that combine B-roll, graphics and pacing to carry a longer story.",
+    deliverables: "Voiceover pacing, B-roll and on-screen graphics",
     video: "",
+    demoVideo: "/media/youtube-demo.mp4",
   },
 ];
 

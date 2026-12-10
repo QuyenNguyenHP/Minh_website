@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUpRight, Clapperboard, Copy, Film, Menu, MonitorPlay, Play, Plus, Smartphone, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Menu, MonitorPlay, Play, Plus, Smartphone, X } from "lucide-react";
+import { BookingOptions, editingFormats } from "./booking-options";
 import { contactEmail, projects, questions, upwork } from "./content";
 
 type Project = (typeof projects)[number];
@@ -18,15 +19,50 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [comparison, setComparison] = useState(55);
+  const [editingFormat, setEditingFormat] = useState("");
+  const [showMobileQuote, setShowMobileQuote] = useState(false);
   const [brief, setBrief] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const briefOutput = useRef<HTMLTextAreaElement>(null);
-  const showsProject = (project: Project) => filter === "All" || filter === project.category;
+  const hero = useRef<HTMLElement>(null);
+  const contact = useRef<HTMLElement>(null);
+  const visibleProjects = projects.filter((project) => filter === "All" || filter === project.category);
+  const projectIndex = activeProject ? visibleProjects.indexOf(activeProject) : -1;
+
+  useEffect(() => {
+    const heroSection = hero.current;
+    const contactSection = contact.current;
+    if (!heroSection || !contactSection) return;
+    const observer = new IntersectionObserver(() => {
+      setShowMobileQuote(
+        heroSection.getBoundingClientRect().bottom <= 64 &&
+        contactSection.getBoundingClientRect().top > window.innerHeight,
+      );
+    });
+    observer.observe(heroSection);
+    observer.observe(contactSection);
+    return () => observer.disconnect();
+  }, []);
 
   function openProject(project: Project) {
     setActiveProject(project);
     dialog.current?.showModal();
+  }
+
+  function moveProject(direction: number) {
+    const index = (projectIndex + direction + visibleProjects.length) % visibleProjects.length;
+    setActiveProject(visibleProjects[index]);
+  }
+
+  function selectEditingFormat(format: string) {
+    setEditingFormat(format);
+    clearBrief();
+  }
+
+  function clearBrief() {
+    setBrief("");
+    setCopyStatus("");
   }
 
   function prepareBrief(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +74,8 @@ export default function Home() {
       `Name: ${data.get("name")}`,
       `Email: ${data.get("email")}`,
       `Project type: ${data.get("service")}`,
+      ...(editingFormat ? [`Editing arrangement: ${editingFormat}`] : []),
+      ...(data.get("volume") ? [`Number of videos: ${data.get("volume")}`] : []),
       `Footage or reference: ${data.get("footage") || "Available on request"}`,
       "",
       String(data.get("message")).trim(),
@@ -65,13 +103,14 @@ export default function Home() {
             <a href="#work" onClick={() => setMenuOpen(false)}>Work</a>
             <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
             <a href="#reviews" onClick={() => setMenuOpen(false)}>Reviews</a>
+            <a href="#packages" onClick={() => setMenuOpen(false)}>Packages</a>
             <a href="#contact" className="button button-small" onClick={() => setMenuOpen(false)}>Get a quote <ArrowUpRight size={15} /></a>
           </nav>
         </div>
       </header>
 
       <main>
-        <section className="hero shell" aria-labelledby="hero-title">
+        <section ref={hero} className="hero shell" aria-labelledby="hero-title">
           <div className="hero-content">
             <p className="eyebrow"><span className="eyebrow-line" /> Freelance video editor</p>
             <h1 id="hero-title">Good footage.<br /><em>Better edits.</em></h1>
@@ -108,12 +147,12 @@ export default function Home() {
             {categories.map((category) => <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>{category}</button>)}
           </div>
           <div className="project-grid">
-            {projects.filter(showsProject).map((project) => (
+            {visibleProjects.map((project) => (
               <button className="project" key={project.id} type="button" onClick={() => openProject(project)} aria-haspopup="dialog">
                 <span className="project-image">
                   <img src={project.image} alt={project.alt} width="768" height="512" loading="lazy" />
-                  {!project.video && <span className="project-label">Illustrative preview</span>}
-                  <span className="project-icon">{project.video ? <Play size={20} /> : <ArrowUpRight size={21} />}</span>
+                  {!project.video && <span className="project-label">Illustrative demo</span>}
+                  <span className="project-icon">{project.video || project.demoVideo ? <Play size={20} /> : <ArrowUpRight size={21} />}</span>
                 </span>
                 <span className="project-caption"><small>{project.category}</small><strong>{project.title}</strong></span>
               </button>
@@ -152,7 +191,7 @@ export default function Home() {
             <div className="service-grid">
               {projects.map((project, index) => {
                 const Icon = serviceIcons[index];
-                return <article key={project.id}><Icon aria-hidden="true" size={26} /><h3>{project.category}</h3><p>{project.description}</p></article>;
+                return <article key={project.id}><Icon aria-hidden="true" size={26} /><h3>{project.category}</h3><p>{project.description}</p><p className="deliverables">{project.deliverables}</p></article>;
               })}
             </div>
           </div>
@@ -183,15 +222,21 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="shell section contact" id="contact" aria-labelledby="contact-title">
+        <BookingOptions onSelect={selectEditingFormat} />
+
+        <section ref={contact} className="shell section contact" id="contact" aria-labelledby="contact-title">
           <div><p className="eyebrow"><span className="eyebrow-line" /> Get a quote</p><h2 id="contact-title">Let’s talk about<br />your next edit<span className="accent">.</span></h2><p>Tell me what you’re making, where it’s going and when you need it.</p><a className="text-link" href={upwork} target="_blank" rel="noreferrer">Hire me on Upwork <ArrowUpRight size={16} /></a></div>
           <div className="form-wrap">
-            <form onSubmit={prepareBrief}>
+            <form onSubmit={prepareBrief} onChange={clearBrief}>
               <div className="input-grid">
                 <label>Name<input name="name" autoComplete="name" required maxLength={100} /></label>
                 <label>Email<input name="email" autoComplete="email" type="email" required maxLength={254} /></label>
               </div>
               <label>Project type<select name="service" required defaultValue=""><option value="" disabled>Choose a service</option>{projects.map(({category}) => <option key={category}>{category}</option>)}<option>Other</option></select></label>
+              <div className="input-grid">
+                <label>Editing arrangement<select name="arrangement" value={editingFormat} onChange={(event) => selectEditingFormat(event.currentTarget.value)}><option value="">No preference</option>{editingFormats.map((format) => <option key={format}>{format}</option>)}</select></label>
+                <label>Number of videos<input name="volume" type="number" min={1} step={1} placeholder="Optional" /></label>
+              </div>
               <label>Footage or reference URL <span>(optional)</span><input name="footage" type="url" maxLength={500} placeholder="https://" /></label>
               <label>Project details<textarea name="message" rows={4} required maxLength={3000} placeholder="Include your deadline and the number of videos you need." /></label>
               <button type="submit" className="button">Prepare brief <ArrowUpRight size={17} /></button>
@@ -212,13 +257,24 @@ export default function Home() {
 
       <footer><div className="shell"><a className="brand" href="#"><span className="brand-mark"><Clapperboard size={18} /></span> MINH K<span className="accent">.</span></a><a className="text-link" href={upwork} target="_blank" rel="noreferrer">Upwork <ArrowUpRight size={16} /></a></div></footer>
 
+      {showMobileQuote && <a className="button mobile-quote" href="#contact">Get a quote <ArrowUpRight size={17} /></a>}
+
       <dialog ref={dialog} aria-labelledby="project-title" onClose={() => setActiveProject(null)}>
         {activeProject && <div className="dialog-content">
           <button autoFocus className="close-dialog" type="button" onClick={() => dialog.current?.close()} aria-label="Close project"><X size={22} /></button>
-          {activeProject.video
-            ? <video controls playsInline src={activeProject.video} poster={activeProject.image} preload="metadata" />
+          {activeProject.video || activeProject.demoVideo
+            ? <video key={activeProject.id} controls playsInline src={activeProject.video || activeProject.demoVideo} poster={activeProject.image} preload="metadata" aria-label={activeProject.title} />
             : <img src={activeProject.image} alt={activeProject.alt} width="768" height="512" />}
-          <div><p className="eyebrow">{activeProject.video ? activeProject.category : "Illustrative preview"}</p><h2 id="project-title">{activeProject.title}</h2><p>{activeProject.description}</p></div>
+          <div>
+            <p className="eyebrow">{activeProject.video ? activeProject.category : "Illustrative demo"}</p>
+            <h2 id="project-title">{activeProject.title}</h2>
+            <p>{activeProject.description}</p>
+            {visibleProjects.length > 1 && <div className="player-nav" aria-label="Browse video samples">
+              <button className="button button-outline" type="button" onClick={() => moveProject(-1)} aria-label="Previous sample"><ChevronLeft size={19} /></button>
+              <span aria-live="polite">{projectIndex + 1} of {visibleProjects.length}</span>
+              <button className="button button-outline" type="button" onClick={() => moveProject(1)} aria-label="Next sample"><ChevronRight size={19} /></button>
+            </div>}
+          </div>
         </div>}
       </dialog>
     </>

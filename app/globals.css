@@ -223,3 +223,19 @@ dialog::backdrop { background: #070807c9; backdrop-filter: blur(5px); }
 @media (max-width: 730px) {
   .comparison { grid-template-columns: 1fr; margin-bottom: 48px; }
 }
+
+.service-grid .deliverables { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 14px; color: var(--text); font-size: .85rem; }
+.player-nav { display: flex; align-items: center; gap: 11px; margin-top: 17px; color: var(--muted); font-size: .85rem; }
+.player-nav .button { min-height: 39px; min-width: 39px; padding: 6px; }
+.mobile-quote { display: none; }
+@media (max-width: 730px) {
+  .mobile-quote {
+    position: fixed;
+    z-index: 3;
+    right: 18px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: inline-flex;
+    min-height: 42px;
+    box-shadow: 0 4px 24px #0708078a;
+  }
+}
