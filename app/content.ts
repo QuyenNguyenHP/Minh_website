@@ -50,7 +50,7 @@ export const projects = [
 
 export const questions = [
   ["What should I send to get started?", "Share a description of the project, the platform and target length, and a link to any footage or references you already have."],
-  ["How much does a project cost?", "Ask for a project quote. Include the number of videos, the deadline, and any motion graphics, captions or alternate versions you need."],
+  ["How much does a project cost?", "A single short form video is $79. Monthly plans bring the price down to as little as $45 per video. See Pricing above, or send a brief for long form and custom work."],
   ["Can you edit vertical and horizontal videos?", "Yes. Share your delivery platforms so we can agree on the right formats, including vertical edits for Reels, Shorts and TikTok."],
   ["Can I request ongoing editing?", "Yes. Include your publishing schedule and approximate number of videos per week in the brief."],
 ];

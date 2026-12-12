@@ -21,3 +21,21 @@ Trang của Minh giữ nội dung riêng và theo thứ tự phần của Tony:
 | Nút CTA dính đáy trên điện thoại | Nút "Get a quote" dính đáy dưới 860 px | cuộn |
 
 Những phần của Tony không đưa vào trang Minh: thanh coupon, màn intro, tường video khuôn mặt khách hàng, carousel vòng cung, banner cookie. Chúng phụ thuộc vào nội dung và tài sản riêng của Tony.
+
+## Cập nhật 12/12/2026: ghép ba phần từ Rivok Studio
+
+Nguồn: https://rivok-studio.framer.media (template Framer bán $29), khảo sát bằng Chrome headless ở 1440, 768 và 390 px. Ảnh tham chiếu ở `docs/design-references/rivok/`, ảnh kiểm tra bản dựng ở `docs/design-references/qa/`, spec ở `docs/research/components/rv-*.spec.md`.
+
+Thứ tự trang mới:
+
+| Thứ tự | Phần | Nguồn | Mô hình tương tác |
+| --- | --- | --- | --- |
+| 0 | Header viên thuốc kính | Minh (link: About, Work, Process, Services, Reviews) | cuộn |
+| 1 | About (`app/rv-about.tsx`) | bố cục Rivok About, lời của Minh, ảnh của Minh | tĩnh |
+| 2 | Work (`app/rv-work.tsx`) | coverflow 3D của Rivok, video demo của Minh | kéo + bật về thẻ gần nhất; chạm thẻ giữa mở video có tiếng |
+| 3 | Process (`app/rv-process.tsx`) | chữ PROCESS + dòng thời gian 5 bước của Rivok, 5 bước của Minh | chữ lớn trồi lên khi cuộn tới (một lần) |
+| 4… | Số liệu Upwork, Before/after, Reviews, Ticker, Services, Booking, FAQ, Contact, Footer | trang Minh hiện có | như trước |
+
+Đã bỏ: hero "Good footage. Better edits." (About thay vai trò mở đầu), carousel vòng cung `work-arc.tsx` (Work mới thay), process 3 bước cũ (Process mới thay).
+
+Không dùng tài sản của Rivok: ảnh chân dung, video stock, ảnh PNG chữ PROCESS và số. Chữ PROCESS và số được dựng lại bằng font Anton; màu nhấn rgb(79, 5, 30) của Rivok được đổi sang đồng đậm `--rv-accent: #8A4A26` cho hợp nền be. Rivok dùng Lenis cho cuộn mượt; trang Minh không thêm vì các phần còn lại giữ cách cuộn hiện tại.

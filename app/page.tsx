@@ -4,21 +4,13 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEve
 import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, MonitorPlay, Smartphone, X } from "lucide-react";
 import { BookingOptions, editingFormats } from "./booking-options";
 import { contactEmail, projects, questions, upwork } from "./content";
-import { WorkArc } from "./work-arc";
+import { RvAbout } from "./rv-about";
+import { RvProcess } from "./rv-process";
+import { RvWork } from "./rv-work";
 
 type Project = (typeof projects)[number];
 const serviceIcons = [Clapperboard, MonitorPlay, Smartphone, Film];
-const timeline = [
-  ["28%", "44%", "18%"],
-  ["15%", "24%", "33%", "18%"],
-  ["38%", "13%", "40%"],
-];
 const tickerWords = ["Product ads", "Captions", "SaaS demos", "Motion graphics", "Creator reels", "Sound design", "Faceless YouTube", "B-roll"];
-const steps = [
-  ["Share the brief", "Tell me the goal, platform, and what footage you have."],
-  ["Agree on the scope", "We’ll confirm the deliverables, deadline, and quote."],
-  ["Review the edit", "Send feedback on the first cut, then get the finished files."],
-];
 const delay = (index: number) => ({ "--d": `${index * 90}ms` }) as CSSProperties;
 
 function Eyebrow({ children, pill = false, style }: { children: string; pill?: boolean; style?: CSSProperties }) {
@@ -35,20 +27,17 @@ export default function Home() {
   const [editingFormat, setEditingFormat] = useState("");
   const [showMobileQuote, setShowMobileQuote] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [litSteps, setLitSteps] = useState(steps.length);
-  const [railProgress, setRailProgress] = useState(1);
   const [brief, setBrief] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const briefOutput = useRef<HTMLTextAreaElement>(null);
-  const hero = useRef<HTMLElement>(null);
+  const about = useRef<HTMLElement>(null);
   const contact = useRef<HTMLElement>(null);
-  const stepList = useRef<HTMLOListElement>(null);
   const visibleProjects = projects;
   const projectIndex = activeProject ? visibleProjects.indexOf(activeProject) : -1;
 
   useEffect(() => {
-    const heroSection = hero.current;
+    const heroSection = about.current;
     const contactSection = contact.current;
     if (!heroSection || !contactSection) return;
     const observer = new IntersectionObserver(() => {
@@ -62,7 +51,7 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  // Reveal on scroll, header state and the process rail.
+  // Reveal on scroll and header state.
   useEffect(() => {
     const root = document.documentElement;
     const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,12 +76,6 @@ export default function Home() {
     const update = () => {
       frame = 0;
       setScrolled(window.scrollY > 10);
-      const list = stepList.current;
-      if (!list || !motion) return;
-      const line = window.innerHeight * 0.6;
-      const box = list.getBoundingClientRect();
-      setRailProgress(Math.min(1, Math.max(0, (line - box.top) / box.height)));
-      setLitSteps([...list.querySelectorAll("li")].filter((item) => item.getBoundingClientRect().top < line).length);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -137,7 +120,7 @@ export default function Home() {
       `Name: ${data.get("name")}`,
       `Email: ${data.get("email")}`,
       `Project type: ${data.get("service")}`,
-      ...(editingFormat ? [`Editing arrangement: ${editingFormat}`] : []),
+      ...(editingFormat ? [`Plan: ${editingFormat}`] : []),
       ...(data.get("volume") ? [`Number of videos: ${data.get("volume")}`] : []),
       `Footage or reference: ${data.get("footage") || "Available on request"}`,
       "",
@@ -163,10 +146,11 @@ export default function Home() {
       <header className={scrolled ? "nav scrolled" : "nav"}>
         <div className="nav-pill">
           <nav className="nav-links" aria-label="Main navigation">
+            <a href="#about">About</a>
             <a href="#work">Work</a>
+            <a href="#process">Process</a>
             <a href="#services">Services</a>
             <a href="#reviews">Reviews</a>
-            <a href="#packages">Packages</a>
           </nav>
           <a href="#" className="logo" aria-label="Minh K. home"><Logo /></a>
           <div className="nav-right">
@@ -177,41 +161,12 @@ export default function Home() {
       </header>
 
       <main>
-        <section ref={hero} className="hero" aria-labelledby="hero-title">
-          <div className="shell hero-center">
-            <Eyebrow pill style={delay(1)}>Freelance video editor</Eyebrow>
-            <h1 id="hero-title" className="h1-two" data-rv="" style={delay(2)}><span>Good footage.</span><span>Better edits.</span></h1>
-            <p className="lead" data-rv="" style={delay(4)}>I’m Minh K. I edit ads, SaaS demos and social videos for brands, creators and agencies.</p>
-            <div className="hero-cta" data-rv="" style={delay(5)}>
-              <a href="#contact" className="btn btn-gold">Get a quote <ArrowRight size={18} /></a>
-              <a href="#work" className="btn btn-glass">Explore my work</a>
-            </div>
-            <figure className="editor-frame glass" data-rv="scale" style={delay(6)}>
-              <figcaption><span><Clapperboard size={15} /> EDITING STUDIO</span><span>ILLUSTRATION</span></figcaption>
-              <img src="/media/hero.webp" alt="Illustration of a video editing workstation" width="768" height="512" fetchPriority="high" />
-              <div className="timeline" aria-hidden="true">
-                <div className="time-labels"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span></div>
-                {timeline.map((track, index) => <div className={`track track-${index}`} key={index}>{track.map((width, clip) => <span key={clip} style={{ width }} />)}</div>)}
-                <div className="playhead" />
-              </div>
-            </figure>
-          </div>
-        </section>
+        <RvAbout ref={about} />
+        <RvWork onOpen={openProject} />
+        <RvProcess />
 
-        <section className="section arc-sec" id="work" aria-labelledby="work-title">
-          <WorkArc onOpen={openProject}>
-            <Eyebrow>My work</Eyebrow>
-            <h2 id="work-title">Selected work</h2>
-            <p>Ads, product demos, short-form and YouTube edits. Tap the centre card to watch it with sound.</p>
-          </WorkArc>
+        <section className="section" id="results" aria-label="Editing demo">
           <div className="shell">
-            <a className="stats glass" href={upwork} target="_blank" rel="noreferrer" aria-label="View Minh’s Upwork profile" data-rv="">
-              <span className="st"><span className="st-val st-badge">Top Rated</span><span className="st-lab">Upwork badge</span></span>
-              <span className="st"><span className="st-val">5.0 / 5</span><span className="st-lab">22 Upwork ratings</span></span>
-              <span className="st"><span className="st-val">90</span><span className="st-lab">Upwork jobs</span></span>
-              <span className="st"><span className="st-val">5 years</span><span className="st-lab">Editing experience</span></span>
-            </a>
-
             <div className="comparison" aria-labelledby="comparison-title">
               <div className="sec-head" data-rv="">
                 <Eyebrow>Editing demo</Eyebrow>
@@ -295,28 +250,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="process" aria-labelledby="process-title">
-          <div className="shell narrow">
-            <div className="sec-head center" data-rv="">
-              <Eyebrow>Process</Eyebrow>
-              <h2 id="process-title">How it works</h2>
-              <p>Three steps from brief to finished files.</p>
-            </div>
-            <div className="steps-wrap">
-            <i className="rail" aria-hidden="true"><i className="rail-fill" style={{ "--p": railProgress } as CSSProperties} /></i>
-            <ol className="steps" ref={stepList}>
-              {steps.map(([title, text], index) => (
-                <li key={title} className="glass" data-lit={index < litSteps} data-rv="" style={delay(index)}>
-                  <span className="step" aria-hidden="true">{index + 1}</span>
-                  <div><h3>{title}</h3><p>{text}</p></div>
-                </li>
-              ))}
-            </ol>
-            </div>
-            <div className="center"><a href="#contact" className="btn btn-gold">Get a quote</a></div>
-          </div>
-        </section>
-
         <BookingOptions onSelect={selectEditingFormat} />
 
         <section className="section" id="faq" aria-labelledby="faq-title">
@@ -352,7 +285,7 @@ export default function Home() {
                 </div>
                 <label>Project type<select name="service" required defaultValue=""><option value="" disabled>Choose a service</option>{projects.map(({ category }) => <option key={category}>{category}</option>)}<option>Other</option></select></label>
                 <div className="input-grid">
-                  <label>Editing arrangement<select name="arrangement" value={editingFormat} onChange={(event) => selectEditingFormat(event.currentTarget.value)}><option value="">No preference</option>{editingFormats.map((format) => <option key={format}>{format}</option>)}</select></label>
+                  <label>Plan<select name="arrangement" value={editingFormat} onChange={(event) => selectEditingFormat(event.currentTarget.value)}><option value="">No preference</option>{editingFormats.map((format) => <option key={format}>{format}</option>)}</select></label>
                   <label>Number of videos<input name="volume" type="number" min={1} step={1} placeholder="Optional" /></label>
                 </div>
                 <label>Footage or reference URL <span>(optional)</span><input name="footage" type="url" maxLength={500} placeholder="https://" /></label>
