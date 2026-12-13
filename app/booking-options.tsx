@@ -92,7 +92,7 @@ export function BookingOptions({ onSelect }: { onSelect: (label: string) => void
               </ul>
               <a
                 href="#contact"
-                className={plan.label ? "btn btn-gold btn-full" : `btn btn-full ${styles.dark}`}
+                className={plan.label ? "btn btn-primary btn-full" : `btn btn-full ${styles.dark}`}
                 aria-label={`Get started with ${plan.name}`}
                 onClick={() => onSelect(plan.name)}
               >

@@ -39,3 +39,7 @@ Thứ tự trang mới:
 Đã bỏ: hero "Good footage. Better edits." (About thay vai trò mở đầu), carousel vòng cung `work-arc.tsx` (Work mới thay), process 3 bước cũ (Process mới thay).
 
 Không dùng tài sản của Rivok: ảnh chân dung, video stock, ảnh PNG chữ PROCESS và số. Chữ PROCESS và số được dựng lại bằng font Anton; màu nhấn rgb(79, 5, 30) của Rivok được đổi sang đồng đậm `--rv-accent: #8A4A26` cho hợp nền be. Rivok dùng Lenis cho cuộn mượt; trang Minh không thêm vì các phần còn lại giữ cách cuộn hiện tại.
+
+## Cập nhật 13/12/2026: bảng màu Forest Exhale
+
+Chủ trang chọn bảng màu này cho toàn bộ website: Deep Teal `#0F3F3F` (chữ, nút tối, footer), Celadon `#B6D298` (nút chính, chấm nhấn, quầng sáng nền), Beige `#DCE2C8` (nền). Màu sage `#62886B` (pha 50% teal và 50% celadon) dùng cho dấu tick, sao và chữ nghiêng nhấn vì celadon quá nhạt trên nền beige. Biến màu nằm ở đầu `app/globals.css`. Các giá trị màu nâu và đồng trong `warm-glass-theme.spec.md` không còn dùng.

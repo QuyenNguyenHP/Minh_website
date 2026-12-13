@@ -155,7 +155,7 @@ export default function Home() {
           <a href="#" className="logo" aria-label="Minh K. home"><Logo /></a>
           <div className="nav-right">
             <a href="#faq" className="nav-faq">FAQ</a>
-            <a href="#contact" className="btn btn-gold btn-sm">Get a quote <ArrowRight size={18} /></a>
+            <a href="#contact" className="btn btn-primary btn-sm">Get a quote <ArrowRight size={18} /></a>
           </div>
         </div>
       </header>
@@ -290,15 +290,15 @@ export default function Home() {
                 </div>
                 <label>Footage or reference URL <span>(optional)</span><input name="footage" type="url" maxLength={500} placeholder="https://" /></label>
                 <label>Project details<textarea name="message" rows={4} required maxLength={3000} placeholder="Include your deadline and the number of videos you need." /></label>
-                <button type="submit" className="btn btn-gold">Prepare brief <ArrowRight size={18} /></button>
+                <button type="submit" className="btn btn-primary">Prepare brief <ArrowRight size={18} /></button>
               </form>
               {brief && <div className="brief-output">
                 <label>{contactEmail ? "Your brief is ready to send." : "Your brief is ready to copy into an Upwork message."}<textarea ref={briefOutput} value={brief} readOnly rows={6} /></label>
                 <div className="actions">
                   <button className="btn btn-glass" type="button" onClick={copyBrief}><Copy size={16} /> Copy brief</button>
                   {contactEmail
-                    ? <a className="btn btn-gold" href={`mailto:${contactEmail}?subject=Video%20editing%20quote&body=${encodeURIComponent(brief)}`}>Open email</a>
-                    : <a className="btn btn-gold" href={upwork} target="_blank" rel="noreferrer">Open Upwork <ArrowRight size={18} /></a>}
+                    ? <a className="btn btn-primary" href={`mailto:${contactEmail}?subject=Video%20editing%20quote&body=${encodeURIComponent(brief)}`}>Open email</a>
+                    : <a className="btn btn-primary" href={upwork} target="_blank" rel="noreferrer">Open Upwork <ArrowRight size={18} /></a>}
                 </div>
                 <span role="status">{copyStatus}</span>
               </div>}
@@ -319,7 +319,7 @@ export default function Home() {
         </div>
       </footer>
 
-      <div className="sticky-cta" hidden={!showMobileQuote}><a className="btn btn-gold btn-full" href="#contact">Get a quote <ArrowRight size={18} /></a></div>
+      <div className="sticky-cta" hidden={!showMobileQuote}><a className="btn btn-primary btn-full" href="#contact">Get a quote <ArrowRight size={18} /></a></div>
 
       <dialog ref={dialog} aria-labelledby="project-title" onClose={() => setActiveProject(null)}>
         {activeProject && <div className="dialog-content">
